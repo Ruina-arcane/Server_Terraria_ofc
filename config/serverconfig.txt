@@ -1,0 +1,19 @@
+# ==================================
+# SERVIDOR TERRARIA - CHRONOSFERA
+# Versao 1.4.4.9 - Vanilla
+# ==================================
+
+# Criacao do mundo
+world=/workspaces/Server_Terraria_ofc/worlds/Chronosfera.wld
+autocreate=3
+worldname=Chronosfera
+difficulty=0
+
+# Multiplayer
+maxplayers=5
+port=7777
+password=
+
+# Configuracoes adicionais
+motd=Bem-vindo ao servidor Chronosfera!
+secure=1

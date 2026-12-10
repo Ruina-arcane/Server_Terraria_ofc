@@ -1,0 +1,11 @@
+{
+    "name": "Servidor Terraria OFC",
+    "postStartCommand": "bash .devcontainer/start.sh",
+    "forwardPorts": [7777],
+    "portsAttributes": {
+        "7777": {
+            "label": "Terraria Server",
+            "protocol": "tcp"
+        }
+    }
+}
