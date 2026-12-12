@@ -1,4 +1,3 @@
-
 export default async function handler(req, res) {
     if (req.method !== "POST") {
         return res.status(405).json({
@@ -34,6 +33,54 @@ export default async function handler(req, res) {
         });
     }
 
+    // Encerramento seguro do Terraria antes de parar o Codespace
+    if (action === "stop") {
+        const controlUrl = process.env.CODESPACE_CONTROL_URL;
+        const controlToken = process.env.CODESPACE_CONTROL_TOKEN;
+
+        if (!controlUrl || !controlToken) {
+            return res.status(500).json({
+                error: "Configurações da API de controle não encontradas."
+            });
+        }
+
+        try {
+            const controlResponse = await fetch(
+                `${controlUrl.replace(/\/+$/, "")}/stop`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${controlToken}`
+                    },
+                    signal: AbortSignal.timeout(70000)
+                }
+            );
+
+            const controlText = await controlResponse.text();
+
+            let controlData = {};
+
+            try {
+                controlData = JSON.parse(controlText);
+            } catch {
+                controlData = {};
+            }
+
+            if (!controlResponse.ok || !controlData.success) {
+                return res.status(502).json({
+                    error: "Não foi possível confirmar o encerramento do Terraria.",
+                    details: controlData.error || "API de controle recusou a solicitação."
+                });
+            }
+
+        } catch (error) {
+            return res.status(502).json({
+                error: "Falha ao comunicar com a API do Codespace. O ambiente não foi desligado."
+            });
+        }
+    }
+
+    // Comunicação com a API do GitHub
     const baseUrl =
         `https://api.github.com/user/codespaces/${encodeURIComponent(codespace)}`;
 
@@ -51,7 +98,15 @@ export default async function handler(req, res) {
             }
         });
 
-        const data = await response.json();
+        const responseText = await response.text();
+
+        let data = {};
+
+        try {
+            data = JSON.parse(responseText);
+        } catch {
+            data = {};
+        }
 
         if (!response.ok) {
             return res.status(response.status).json({
@@ -64,7 +119,9 @@ export default async function handler(req, res) {
             state: data.state || "Solicitação recebida",
             message: action === "status"
                 ? "Status consultado."
-                : `Solicitação de ${action} enviada.`
+                : action === "stop"
+                    ? "Terraria encerrado e parada do Codespace solicitada."
+                    : "Solicitação de inicialização enviada."
         });
 
     } catch (error) {
